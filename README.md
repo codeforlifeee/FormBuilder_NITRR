@@ -11,7 +11,7 @@
 
 ***
 
-> **Create modern, shareable forms with AI — built for NIT Raipur by the Innovation Cell, under the leadership of Tejas Surya.**
+> **Create modern, shareable forms with AI — built for NIT Raipur by the Innovation Cell.**
 
 ***
 
