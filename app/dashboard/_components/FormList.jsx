@@ -17,13 +17,37 @@ function FormList() {
     }, [user]);
 
     const GetFormList = async () => {
-        const result = await db
-            .select()
-            .from(jsonForms)
-            .where(eq(jsonForms.createdBy, user?.primaryEmailAddress?.emailAddress))
-            .orderBy(desc(jsonForms.id));
-        setFormList(result);
-        console.log(result);
+        // Resolve user email robustly
+        const email =
+            user?.primaryEmailAddress?.emailAddress ||
+            user?.emailAddresses?.[0]?.emailAddress ||
+            "";
+
+        if (!email) {
+            setFormList([]);
+            return;
+        }
+
+        try {
+            const result = await db
+                .select({
+                    id: jsonForms.id,
+                    jsonform: jsonForms.jsonform,
+                    createdBy: jsonForms.createdBy,
+                    createdAt: jsonForms.createdAt,
+                    updatedAt: jsonForms.updatedAt,
+                    theme: jsonForms.theme,
+                })
+                .from(jsonForms)
+                .where(eq(jsonForms.createdBy, email))
+                .orderBy(desc(jsonForms.id));
+
+            setFormList(result);
+            console.log("FormList fetched:", result);
+        } catch (err) {
+            console.error("GetFormList error:", err);
+            setFormList([]);
+        }
     };
 
     // Remove deleted form locally after successful delete
@@ -33,7 +57,6 @@ function FormList() {
 
     // Normalize the incoming item into the shape FormListItem expects
     const normalizeForm = (item) => {
-        // Try common field names that might hold the JSON payload
         const raw =
             item?.jsonform ??
             item?.form_json ??
@@ -42,7 +65,6 @@ function FormList() {
             item?.data;
 
         if (!raw) {
-            // If the item itself already has form_title/subheading, use it as-is
             if (item?.form_title || item?.form_subheading) return item;
             return {};
         }
@@ -66,7 +88,7 @@ function FormList() {
             {Array.isArray(formList) &&
                 formList.map((item, idx) => {
                     const parsed = normalizeForm(item);
-                    console.log("FormList item (raw):", item, "=> parsed jsonform:", parsed);
+                    // console.log("FormList item (raw):", item, "=> parsed jsonform:", parsed);
                     return (
                         <div key={item?.id ?? idx}>
                             <FormListItem

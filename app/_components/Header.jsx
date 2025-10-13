@@ -44,7 +44,8 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
-import { usePathname } from "next/navigation"; // ✅ missing import added
+import { usePathname } from "next/navigation";
+import { FormInput } from "lucide-react";
 
 function Header() {
   const { user, isSignedIn } = useUser();
@@ -54,33 +55,73 @@ function Header() {
     console.log("Current path:", path);
   }, [path]);
 
-  // ✅ Hide Header on public /nitrr-form/[formId] routes
+  // Hide Header on public /nitrr-form/[formId] routes
   if (path.includes("nitrr-form")) return null;
 
   return (
-    <div className="p-5 border-b shadow-sm bg-white sticky top-0 z-50">
-      <div className="flex items-center justify-between max-w-6xl mx-auto">
-        <div className="flex items-center gap-2">
-          <Image src="/logo.svg" width={35} height={35} alt="logo" />
-          <h1 className="font-semibold text-lg text-gray-800">
-            NITRR Form Builder
-          </h1>
-        </div>
-
-        {isSignedIn ? (
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard">
-              <Button variant="outline">Dashboard</Button>
-            </Link>
-            <UserButton afterSignOutUrl="/" />
+    <header className="bg-white/80 backdrop-blur-md border-b border-border sticky top-0 z-50 shadow-sm">
+      <div className="flex items-center justify-between max-w-7xl mx-auto px-6 py-4">
+        {/* Logo and Brand */}
+        <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+          <div className="flex items-center gap-3">
+            <Image 
+              src="/nitrr.svg" 
+              width={45} 
+              height={45} 
+              alt="NIT Raipur Logo"
+              className="object-contain"
+            />
+            <Image 
+              src="/icell-coloured-logo.webp" 
+              width={50} 
+              height={50} 
+              alt="Innovation Cell Logo"
+              className="object-contain"
+            />
           </div>
-        ) : (
-          <SignInButton>
-            <Button>Get Started</Button>
-          </SignInButton>
-        )}
+          <div className="flex flex-col">
+            <h1 className="font-bold text-xl text-foreground tracking-tight">
+              Form Builder
+            </h1>
+            <p className="text-xs text-muted-foreground -mt-0.5">NIT Raipur</p>
+          </div>
+        </Link>
+
+        {/* Navigation - Removed Dashboard and Responses links */}
+
+        {/* Actions */}
+        <div className="flex items-center gap-3">
+          {isSignedIn ? (
+            <>
+              <Link href="/dashboard">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="hidden sm:flex items-center gap-2"
+                >
+                  <FormInput className="w-4 h-4" />
+                  My Forms
+                </Button>
+              </Link>
+              <UserButton 
+                afterSignOutUrl="/"
+                appearance={{
+                  elements: {
+                    avatarBox: "w-9 h-9"
+                  }
+                }}
+              />
+            </>
+          ) : (
+            <SignInButton mode="modal">
+              <Button className="gradient-button shadow-md hover:shadow-lg transition-all">
+                Get Started
+              </Button>
+            </SignInButton>
+          )}
+        </div>
       </div>
-    </div>
+    </header>
   );
 }
 
